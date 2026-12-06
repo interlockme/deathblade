@@ -49,7 +49,11 @@ concurrency:
 
 jobs:
   regression:
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: that label moved to Ubuntu 26.04, which the
+    # pinned Playwright below cannot install Chromium on. Move both jobs to a
+    # newer image only together with a deliberate Playwright bump (see
+    # requirements-verify.txt).
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -109,7 +113,11 @@ jobs:
           retention-days: 14
 
   smoke:
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: that label moved to Ubuntu 26.04, which the
+    # pinned Playwright below cannot install Chromium on. Move both jobs to a
+    # newer image only together with a deliberate Playwright bump (see
+    # requirements-verify.txt).
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
