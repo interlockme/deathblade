@@ -5528,8 +5528,21 @@ h3 { color: var(--dbc-teal); }
   gap: 0.15rem 0.35rem;
 }
 .md-typeset .ap-result-readout-split,
-.md-typeset .ap-result-readout-ot1 {
+.md-typeset .ap-result-readout-ot1,
+.md-typeset .ap-result-readout-bt {
   font-size: var(--dbc-fs-table);
+}
+/* Blunt Thorn marker: follows the split ("OT1/LB2/BT2"), in the Evolution purple. */
+.md-typeset .ap-result-readout-bt {
+  margin-left: -0.35rem;
+  color: var(--dbc-purple);
+  cursor: help;
+}
+.md-typeset .ap-result-readout-bt::before {
+  content: "/";
+}
+.md-typeset .ap-result-readout-bt[hidden] {
+  display: none;
 }
 .md-typeset .ap-result-readout-ot1 {
   margin-right: -0.35rem;
@@ -5561,6 +5574,25 @@ h3 { color: var(--dbc-teal); }
   top: -0.025rem;
 }
 .md-typeset .ap-ot1-tag[hidden] {
+  display: none;
+}
+/* Blunt Thorn's DPS tag: the OT1 tag's box in the Evolution purple. */
+.md-typeset .ap-bt-tag {
+  padding: 0 0.25rem;
+  border: 1px solid rgba(var(--dbc-purple-rgb), 0.45);
+  border-radius: var(--dbc-r-sm);
+  background-color: rgba(var(--dbc-purple-rgb), 0.16);
+  color: var(--dbc-purple);
+  font-size: var(--ap-fs-cap);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: help;
+  position: relative;
+  top: -0.025rem;
+}
+.md-typeset .ap-bt-tag[hidden] {
   display: none;
 }
 /* Label and pill side by side as one flex item of the row, so each keeps its
@@ -12514,3 +12546,8 @@ html.image-lightbox-open {
     display: none;
   }
 }
+
+/* Blunt Thorn vs Standing Striker readout, beside the Blunt Thorn checkbox. */
+.md-typeset .ap-calc .ap-blunt-thorn-note { white-space: nowrap; }
+.md-typeset .ap-calc .ap-blunt-thorn-note.ap-blunt-thorn-note-good { color: var(--dbc-green); }
+

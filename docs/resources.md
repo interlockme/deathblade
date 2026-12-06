@@ -242,6 +242,19 @@ description: "Ark Passive, CPM and Bid calculators for Deathblade, Bible charact
       <span class="ap-value-display" data-for="ap-flash-orb-uptime"></span>
       <input type="number" id="ap-flash-orb-uptime" class="ap-flash-orb-uptime" min="0" max="100" step="1" value="0">
     </div>
+    <!-- Multi-Crit: off uses the current NA rules (Crit Rate capped at 100%);
+         on keeps counting it past 100% (live on KR, not yet on NA). Muted
+         row plus a WARN pill, like Flash Orb Uptime and Optimized Training 1,
+         because it does not apply to NA yet. Unchecked by default: when it
+         reaches NA, tick it here and drop the muted class and the WARN pill. -->
+    <div class="ap-calc-field-row ap-calc-field-row-muted">
+      <label class="ap-calc-field-label" for="ap-multi-crit" title="Off: Crit Rate caps at 100%. On: it keeps counting, and every extra 100% adds another Crit Dmg bonus.">Multi-Crit (KR)</label>
+      <span class="ap-brace-warn-icon ap-multi-crit-warn" title="Live on KR, not on NA yet. Leave it off unless you want to preview how your setup scores once it arrives.">WARN</span>
+      <span class="ap-ot1-controls">
+        <span class="ap-value-display" data-for="ap-multi-crit"></span>
+        <input type="checkbox" id="ap-multi-crit" class="ap-multi-crit">
+      </span>
+    </div>
   </div>
 
   <!-- Crit Damage -->
@@ -444,6 +457,17 @@ description: "Ark Passive, CPM and Bid calculators for Deathblade, Bible charact
         <option value="6" selected>6</option>
       </select>
     </div>
+    <!-- Blunt Thorn Lv 2 replaces Standing Striker Lv 2 as the Tier 5 node. The
+         readout beside the checkbox is Blunt Thorn's damage against Standing
+         Striker's for the current setup and rules (filled in by
+         renderBluntThornNote; its title holds the full sentence). -->
+    <div class="ap-calc-field-row">
+      <label class="ap-calc-field-label" for="ap-blunt-thorn" title="Replaces Standing Striker 2. Crit Rate caps at 80% and the excess becomes Evo Dmg (NA: 15% + 150%, max 75%. KR: 19% + 140%).">Blunt Thorn 2</label>
+      <span class="ap-ot1-controls">
+        <span class="ap-value-display ap-blunt-thorn-note">—</span>
+        <input type="checkbox" id="ap-blunt-thorn" class="ap-blunt-thorn">
+      </span>
+    </div>
     <!-- Optimized Training Lv 1 shares the Keen Sense/Limit Break pool of 3
          keystone levels, so checking this leaves only 2 for them (see
          EVOLUTION_SPLITS_OT1 in ark-passive-calculator.js) and adds a fixed
@@ -583,7 +607,7 @@ description: "Ark Passive, CPM and Bid calculators for Deathblade, Bible charact
     </div>
     </div>
     <div class="ap-result-readout">
-      <div class="ap-result-readout-name"><span class="ap-result-readout-head"><span class="ap-result-readout-ot1" hidden>OT1</span><span class="ap-result-readout-split">—</span><span class="ap-ot1-tag" hidden title="Optimized Training 1 is enabled. The DPS figure is your best setup with it vs. your best setup without it. Its CDR isn't modeled.">—</span></span><span class="ap-result-readout-pair">—</span></div>
+      <div class="ap-result-readout-name"><span class="ap-result-readout-head"><span class="ap-result-readout-ot1" hidden>OT1</span><span class="ap-result-readout-split">—</span><span class="ap-result-readout-bt" hidden title="Blunt Thorn 2 is enabled.">BT2</span><span class="ap-ot1-tag" hidden title="Optimized Training 1 is enabled. The DPS figure is your best setup with it vs. your best setup without it. Its CDR isn't modeled.">—</span><span class="ap-bt-tag" hidden title="Your best setup with Blunt Thorn 2 vs. your best with Standing Striker 2.">—</span></span><span class="ap-result-readout-pair">—</span></div>
       <div class="ap-result-readout-pct"><span class="ap-result-pct">—</span><span class="ap-result-delta">—</span></div>
     </div>
   </div>

@@ -424,6 +424,10 @@ Your damage is four layers that multiply: crit rate and Crit Damage, the extra d
 
 Each keystone changes one layer: Critical boosts the extra damage on crit hits, Master adds crit rate and Additional Damage, and Pulverize adds Evolution Damage. The summary card shows two crit figures. **Eff. Crit Rate** is the capped, probability-weighted value the score uses. **Peak Crit Rate** adds every bonus at full strength with no cap, can read above 100%, and only shows the ceiling in a burst window.
 
+**Multi-Crit.** The Multi-Crit (KR) checkbox switches the whole calculator to the KR rules. It is off by default, which keeps the current NA rules: crit rate is capped at 100%. With it on, crit rate keeps counting past 100%. Every further 100% adds another copy of the Crit Damage bonus (Crit Damage minus 1), and the part under 100% is the chance of one more. The extra damage on crit hits is applied once, however many crit copies a hit has. Each on/off combination of the sometimes-on bonuses is scored in full before it is weighted, because the Multi-Crit formula changes shape at 100%. Under 100% crit the two settings give identical results. With Multi-Crit on, Eff. Crit Rate shows the uncapped expected rate.
+
+**Blunt Thorn 2.** The Blunt Thorn 2 checkbox replaces Standing Striker Lv 2 as your Tier 5 node. Blunt Thorn caps the real crit chance at 80% and turns Multi-Crit off. The crit rate past 80% becomes Evolution Damage instead: on current NA that is 15% plus 150% of the excess, up to 75% in total, and on KR (Multi-Crit on) it is 19% plus 140% of the excess with no cap. Eff. Crit Rate shows the capped 80% chance and Evo Dmg includes the expected conversion. The readout beside the checkbox compares Blunt Thorn against Standing Striker for your current setup and rules, each with its own best keystones. It is a loss at the RE 333 defaults, a clear win once raw crit rate is well past 100% (both crit synergies plus Flash Orb, for example), and on KR it only wins when Crit Damage is low.
+
 <div class="setup-panel doc-panel" data-accent="purple" markdown>
 <div class="setup-notes" markdown>
 
