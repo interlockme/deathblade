@@ -71,17 +71,20 @@ With the best setup your effective crit rate reads 92.37% (77.37% before the pic
 Each of the nine cells gets a score:
 
 ```text
-score = ((1 - c) + c * CritDmg * (1 + onCrit)) * (1 + evo) * (1 + add)
+score = crit * (1 + evo) * (1 + add)
+
+crit = (1 - c) + c * CritDmg * (1 + onCrit)       when c is 100% or less
+crit = (1 + onCrit) * (1 + c * (CritDmg - 1))      when c is over 100%
 ```
 
 then times 0.98 if Keen Blunt Weapon is equipped. "% of best" is a cell's score divided by the best score.
 
-- `c` is your effective crit rate, capped at 100% (how it is averaged is in the next section).
+- `c` is your crit rate. It can go past 100%, where each extra 100% adds another round of the Crit Damage bonus (Stacked Crit Hits). How it is averaged is in the next section.
 - `CritDmg` is your Crit Damage: base 2.0 plus rings, bracelet, Keen Blunt Weapon, the Swift core and others.
 - `onCrit` is the extra damage on crit hits (Crit Hit Damage Synergy and similar). Critical multiplies it by 1.12.
 - `evo` is Evolution Damage. Pulverize adds 20 points to it.
 - `add` is Additional Damage. Master adds 8.5 points to it.
-- Master also adds 7% crit rate. That shares the 100% cap, so Master is worth less as your crit rate nears the cap.
+- Master also adds 7% crit rate. Each crit point is worth a bit less once you are over 100%, so Master's crit rate matters less the further past 100% you are.
 
 Keen Blunt Weapon's downside is an expected value, a 10% chance of -20% damage, so a flat x0.98. Optimized Training 1 takes one of the three keystone points, so with it ticked the splits become OT1/LB2, OT1/LB1/KS1 and OT1/KS2 (there is no LB3), and it adds its own 5 points of Evolution Damage. Its cooldown reduction is not counted, so at the defaults it reads -2.8% DPS: the best split with it against the best without it.
 
@@ -99,7 +102,7 @@ One blended crit rate and one multiplier chain for the whole fight, so skill-by-
 
 ## Uptimes and estimated inputs
 
-Many bonuses are only on part of the time. The calculator does not just add "bonus times uptime" to your crit rate. Crit rate is capped at 100%, and averaging before the cap overstates what you get near it. So it works out every on/off combination first, caps each one, and only then averages.
+Many bonuses are only on part of the time. The calculator does not just add "bonus times uptime" to your crit rate. The crit formula changes shape at 100% (crit past it adds Stacked Crit Hits), so averaging first misprices what you get near that point. So it works out every on/off combination first, scores each one, and only then averages.
 
 Two inputs are worth knowing exactly. **Adrenaline uptime** is the share of damage dealt at 6 stacks, which is what a DPS meter reports. Its Crit Rate bonus needs all 6 stacks, so it scales with that uptime, while its Attack Power bonus works per stack and gets partial credit as stacks rebuild. **Back Attack Rate** is the figure from the Combat Analyzer's Overview tab. It counts hits, not damage, and only for skills that can back attack.
 
@@ -422,11 +425,11 @@ Weapon Power and Main Stat are not rebuilt from gear, so a wrong entry shifts ev
 
 Your damage is four layers that multiply: crit rate and Crit Damage, the extra damage on crit hits (Crit Hit Damage), Evolution Damage, and Additional Damage. Each layer is its own multiplier, so a point added to a small layer is worth more than a point added to a big one. Every row on this page changes one of them.
 
-Each keystone changes one layer: Critical boosts the extra damage on crit hits, Master adds crit rate and Additional Damage, and Pulverize adds Evolution Damage. The summary card shows two crit figures. **Eff. Crit Rate** is the capped, probability-weighted value the score uses. **Peak Crit Rate** adds every bonus at full strength with no cap, can read above 100%, and only shows the ceiling in a burst window.
+Each keystone changes one layer: Critical boosts the extra damage on crit hits, Master adds crit rate and Additional Damage, and Pulverize adds Evolution Damage. The summary card shows two crit figures. **Eff. Crit Rate** is the probability-weighted value the score uses, and it can read above 100%. **Peak Crit Rate** adds every bonus at full strength and only shows the ceiling in a burst window.
 
-**Multi-Crit.** The Multi-Crit (KR) checkbox switches the whole calculator to the KR rules. It is off by default, which keeps the current NA rules: crit rate is capped at 100%. With it on, crit rate keeps counting past 100%. Every further 100% adds another copy of the Crit Damage bonus (Crit Damage minus 1), and the part under 100% is the chance of one more. The extra damage on crit hits is applied once, however many crit copies a hit has. Each on/off combination of the sometimes-on bonuses is scored in full before it is weighted, because the Multi-Crit formula changes shape at 100%. Under 100% crit the two settings give identical results. With Multi-Crit on, Eff. Crit Rate shows the uncapped expected rate.
+**Stacked Crit Hits.** Crit rate keeps counting past 100%. Over 100% every hit is a crit, and every further 100% adds another round of the Crit Damage bonus (Crit Damage minus 1); the part under 100% is the chance of one more. With 120% crit rate and 250% Crit Damage, every hit does 250% with a 20% chance of 400%. Effects that trigger on a crit hit, like the extra damage on crit hits, still apply once per hit. Each on/off combination of the sometimes-on bonuses is scored in full before it is weighted, because the formula changes shape at 100%.
 
-**Blunt Thorn 2.** The Blunt Thorn 2 checkbox replaces Standing Striker Lv 2 as your Tier 5 node. Blunt Thorn caps the real crit chance at 80% and turns Multi-Crit off. The crit rate past 80% becomes Evolution Damage instead: on current NA that is 15% plus 150% of the excess, up to 75% in total, and on KR (Multi-Crit on) it is 19% plus 140% of the excess with no cap. Eff. Crit Rate shows the capped 80% chance and Evo Dmg includes the expected conversion. The readout beside the checkbox compares Blunt Thorn against Standing Striker for your current setup and rules, each with its own best keystones. It is a loss at the RE 333 defaults, a clear win once raw crit rate is well past 100% (both crit synergies plus Flash Orb, for example), and on KR it only wins when Crit Damage is low.
+**Blunt Thorn 2.** The Blunt Thorn 2 checkbox replaces Standing Striker Lv 2 as your Tier 5 node. Blunt Thorn caps the real crit chance at 80% and turns Stacked Crit Hits off. The crit rate past 80% becomes Evolution Damage instead: 19% plus 140% of the excess, with no cap on the node. Eff. Crit Rate shows the capped 80% chance and Evo Dmg includes the expected conversion. The readout beside the checkbox compares Blunt Thorn against Standing Striker for your current setup, each with its own best keystones. It is a loss at the RE 333 defaults and only wins when Crit Damage is low (for example without Keen Blunt Weapon) and crit rate is well past 100%.
 
 <div class="setup-panel doc-panel" data-accent="purple" markdown>
 <div class="setup-notes" markdown>
@@ -448,7 +451,7 @@ The sources of each layer, with the RE 333 default value:
 <tbody>
 <tr>
 <td>Crit rate</td>
-<td>Added, then capped at 100% with the uptime blend</td>
+<td>Added, with the uptime blend (it can pass 100%)</td>
 <td>Crit stat 658 gives 23.55% (stat x 0.03579099 / 100 as a fraction, 0.2355 after rounding down to 4 decimals), rings 1.90, bracelet 4.20, Adrenaline 19.40, strike 20, Back Attack 8.32, total 77.37%</td>
 </tr>
 <tr>

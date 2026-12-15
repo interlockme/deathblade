@@ -1001,26 +1001,22 @@
   const STANDING_STRIKER_EVO_DMG = 0.21;
   const CRIT_DMG_BASE = 2.0;
 
-  // Crit rules: "legacy" caps Crit Rate at 100% (every hit past that is a
-  // plain crit); "multi" is Multi-Crit, where Crit Rate keeps counting past
-  // 100%: each further 100 points guarantees one more copy of the crit
-  // bonus (Crit Dmg - 1) and the fractional part is the chance of one more.
-  // The ruleset is the .ap-multi-crit checkbox, so the same page can show
-  // either server's rules.
-  const CRIT_RULES_LEGACY = "legacy";
-  const CRIT_RULES_MULTI = "multi";
+  // Stacked Crit Hit (the Multi-Crit patch): Crit Rate keeps counting past
+  // 100%. Every hit is a crit once it is over 100%, and each further 100
+  // points adds another round of the crit bonus (Crit Dmg - 1); the
+  // fractional part is the chance of one more. Effects that trigger on a
+  // crit hit (the on-crit damage bonus) still trigger once per hit. See
+  // multiCritFactor.
 
   // Blunt Thorn Lv 2 (the .ap-blunt-thorn checkbox) replaces Standing Striker
   // Lv 2 as the Tier 5 node (the 30 point budget; one level of each is never
   // ahead, so it is not offered). It caps the real Crit Rate at 80%, turns
-  // off Multi-Crit and converts the raw rate past 80% into Evolution Damage.
-  // Current NA: 15% + 150% of the excess, node total capped at 75% (reached
-  // at 120% raw). KR after the Multi-Crit patch: 19% + 140% of the excess,
-  // no cap. Standing Striker Lv 2 at full stacks is STANDING_STRIKER_EVO_DMG.
+  // off Stacked Crit Hits and converts the raw rate past 80% into Evolution
+  // Damage: 19% + 140% of the excess, no cap on the node. Standing Striker
+  // Lv 2 at full stacks is STANDING_STRIKER_EVO_DMG.
   const BLUNT_THORN_CRIT_CAP = 0.8;
-  function bluntThornEvo(rawCrit, multi) {
-    const over = Math.max(rawCrit - BLUNT_THORN_CRIT_CAP, 0);
-    return multi ? 0.19 + 1.4 * over : Math.min(0.15 + 1.5 * over, 0.75);
+  function bluntThornEvo(rawCrit) {
+    return 0.19 + 1.4 * Math.max(rawCrit - BLUNT_THORN_CRIT_CAP, 0);
   }
 
   const EVOLUTION_SPLITS = [
@@ -1262,7 +1258,6 @@
       kbw: getSelect(root, ".ap-kbw", "4 Nodes"),
       kbwStone: getSelect(root, ".ap-kbw-stone", "0 Lv."),
 
-      critRules: getCheckbox(root, ".ap-multi-crit", false) ? CRIT_RULES_MULTI : CRIT_RULES_LEGACY,
       bluntThorn: getCheckbox(root, ".ap-blunt-thorn", false),
 
       critRateDual: getCheckbox(root, ".ap-crit-rate-dual", true),
@@ -1697,7 +1692,7 @@
   // adding a future similar source (a new buff/proc with its own uptime
   // or proc-rate feeding crit rate) is just adding another {bonus, p}
   // entry below - no bespoke branch code needed per source.
-  function blendCritTerms(base, terms, cap = 1) {
+  function blendCritTerms(base, terms, cap) {
     if (!terms.length) return Math.min(base, cap);
     const [{ bonus, p }, ...rest] = terms;
     return p * blendCritTerms(base + bonus, rest, cap) + (1 - p) * blendCritTerms(base, rest, cap);
@@ -1705,10 +1700,10 @@
 
   // Expected Blunt Thorn Evolution Damage over the same joint states. Display
   // only (the Blunt Thorn score itself is blendBluntThornScore).
-  function blendBluntThornEvo(base, terms, multi) {
-    if (!terms.length) return bluntThornEvo(base, multi);
+  function blendBluntThornEvo(base, terms) {
+    if (!terms.length) return bluntThornEvo(base);
     const [{ bonus, p }, ...rest] = terms;
-    return p * blendBluntThornEvo(base + bonus, rest, multi) + (1 - p) * blendBluntThornEvo(base, rest, multi);
+    return p * blendBluntThornEvo(base + bonus, rest) + (1 - p) * blendBluntThornEvo(base, rest);
   }
 
   function usesBluntThorn(inputs) {
@@ -1753,11 +1748,6 @@
     ];
   }
 
-  function effectiveCritRate(inputs, keenSenseLv, extra) {
-    const restOfCrit = nonSwingyCritRate(inputs, keenSenseLv);
-    return blendCritTerms(restOfCrit + extra, critSwingTerms(inputs));
-  }
-
   // Multi-Crit damage multiplier of ONE hit at raw Crit Rate C (an uncapped
   // fraction, 1.2 = 120%), Crit Dmg K (a multiplier, 2.5 = 250%) and the
   // on-crit-only damage bonus onCrit (0.12 = +12%). Below 100% some hits do
@@ -1790,29 +1780,27 @@
   // Evolution multiplier move together and must be evaluated per state
   // (E[crit] * E[1 + evo] would drop their correlation). evoRest is every
   // Evolution source except the Tier 5 node.
-  function blendBluntThornScore(base, terms, K, onCrit, evoRest, multi) {
+  function blendBluntThornScore(base, terms, K, onCrit, evoRest) {
     if (!terms.length) {
       const pCrit = Math.min(base, BLUNT_THORN_CRIT_CAP);
       const crit = 1 - pCrit + pCrit * K * (1 + onCrit);
-      return crit * (1 + evoRest + bluntThornEvo(base, multi));
+      return crit * (1 + evoRest + bluntThornEvo(base));
     }
     const [{ bonus, p }, ...rest] = terms;
     return (
-      p * blendBluntThornScore(base + bonus, rest, K, onCrit, evoRest, multi) +
-      (1 - p) * blendBluntThornScore(base, rest, K, onCrit, evoRest, multi)
+      p * blendBluntThornScore(base + bonus, rest, K, onCrit, evoRest) +
+      (1 - p) * blendBluntThornScore(base, rest, K, onCrit, evoRest)
     );
   }
 
-  // The Crit Rate the cards show: legacy shows the capped expectation the
-  // DPS math uses; Multi-Crit shows the expected raw rate, which can read
-  // past 100% because the DPS math keeps counting it.
+  // The Crit Rate the cards show: the expected raw rate, which can read past
+  // 100% (Stacked Crit Hits). With Blunt Thorn the real crit chance is the
+  // capped expectation at 80%.
   function shownCritRate(inputs, keenSenseLv, extra) {
-    // Blunt Thorn: the real crit chance is the capped expectation at 80%.
     if (usesBluntThorn(inputs)) {
       return blendCritTerms(nonSwingyCritRate(inputs, keenSenseLv) + extra, critSwingTerms(inputs), BLUNT_THORN_CRIT_CAP);
     }
-    if (inputs.critRules === CRIT_RULES_MULTI) return critRateTotal(inputs, keenSenseLv) + extra;
-    return effectiveCritRate(inputs, keenSenseLv, extra);
+    return critRateTotal(inputs, keenSenseLv) + extra;
   }
 
   // Peak Crit Rate: the crit-rate ceiling for the moment every temporal
@@ -1871,7 +1859,7 @@
     if (usesBluntThorn(inputs)) {
       // Shown Evolution Damage includes the expected crit conversion
       // (the score itself uses evoRest per state, see combinedMultiplier).
-      evo = S19Rest + blendBluntThornEvo(nonSwingyCritRate(inputs, keenSenseLv) + (keystone === "master" ? 0.07 : 0), critSwingTerms(inputs), inputs.critRules === CRIT_RULES_MULTI);
+      evo = S19Rest + blendBluntThornEvo(nonSwingyCritRate(inputs, keenSenseLv) + (keystone === "master" ? 0.07 : 0), critSwingTerms(inputs));
       if (keystone === "pulverize") evo += 0.2;
     }
     return {
@@ -1932,22 +1920,19 @@
     // something real - their +10% Crit Rate feeds into effCrit, which
     // genuinely interacts with the Master keystone's crit-rate cap.
     let mult;
-    const multi = inputs.critRules === CRIT_RULES_MULTI;
+    // Master's +7% is part of each state's raw Crit Rate (critExtra), and the
+    // crit factor is evaluated per joint state before weighting, because
+    // neither formula is linear across its threshold (100% for Stacked Crit
+    // Hits, 80% for Blunt Thorn).
+    const baseCrit = nonSwingyCritRate(inputs, keenSenseLv) + critExtra;
     if (usesBluntThorn(inputs)) {
-      // Blunt Thorn: real crit capped at 80%, no Multi-Crit, the rest of the
-      // raw rate becomes Evolution Damage, all per joint state (the old and
-      // new conversion differ only inside bluntThornEvo).
-      const baseCrit = nonSwingyCritRate(inputs, keenSenseLv) + critExtra;
-      const score = blendBluntThornScore(baseCrit, critSwingTerms(inputs), shared.critDmgTotal, onCrit, evoRest, multi);
+      // Blunt Thorn: real crit capped at 80%, no Stacked Crit Hits, the rest
+      // of the raw rate becomes Evolution Damage (bluntThornEvo).
+      const score = blendBluntThornScore(baseCrit, critSwingTerms(inputs), shared.critDmgTotal, onCrit, evoRest);
       mult = score * (1 + add);
-    } else if (multi) {
-      // Multi-Crit: Master's +7% is part of each state's raw Crit Rate, and
-      // the whole crit factor is evaluated per state before weighting.
-      const baseCrit = nonSwingyCritRate(inputs, keenSenseLv) + critExtra;
+    } else {
       const critTerm = blendMultiCritFactor(baseCrit, critSwingTerms(inputs), shared.critDmgTotal, onCrit);
       mult = critTerm * (1 + evo) * (1 + add);
-    } else {
-      mult = ((1 - effCrit) + effCrit * shared.critDmgTotal * (1 + onCrit)) * (1 + evo) * (1 + add);
     }
 
     // Keen Blunt Weapon's -2% EV malus (10% chance / -20% damage downside,
@@ -2107,16 +2092,13 @@
     // kbwContributionGain.)
     const baseEffCrit = shownCritRate(inputs, 0, 0);
     const baseStats = {
-      // critRate is the capped, uptime-weighted value DPS math actually
-      // uses (effectiveCritRate) - this is what the card's primary "Crit
-      // Rate" row should show. critRatePeak is the full-value burst-window
-      // ceiling (see peakCritRate's own comment): Adrenaline and Back
-      // Attack taken at full value instead of uptime/rate-weighted,
-      // uncapped, so it can read over 100% even when the real crit
-      // chance is capped at 100%. Kept as a secondary row rather than
-      // dropped, since it's still useful to see how much headroom is
-      // being "wasted" above the cap during a reader's actual burst
-      // windows.
+      // critRate is the uptime-weighted expected Crit Rate (shownCritRate):
+      // it can read over 100% (Stacked Crit Hits), or stops at 80% with
+      // Blunt Thorn. critRatePeak is the full-value burst-window ceiling
+      // (see peakCritRate's own comment): Adrenaline and Back Attack taken
+      // at full value instead of uptime/rate-weighted, and Blunt Thorn's
+      // 80% cap does not apply to it, since that raw rate is what feeds
+      // the Blunt Thorn conversion.
       critRate: baseEffCrit * 100,
       critRatePeak: peakCritRate(inputs, 0, 0) * 100,
       // True when the peak figure includes Flash Orb at full value (uptime
@@ -2125,7 +2107,7 @@
       critDmg: shared.critDmgTotal,
       onCritDmg: shared.onCritDmgBase * 100,
       evoDmg: usesBluntThorn(inputs)
-        ? (shared.yearningEvo + shared.evoKarmaEvo + shared.optimizedTrainingEvo + blendBluntThornEvo(nonSwingyCritRate(inputs, 0), critSwingTerms(inputs), inputs.critRules === CRIT_RULES_MULTI)) * 100
+        ? (shared.yearningEvo + shared.evoKarmaEvo + shared.optimizedTrainingEvo + blendBluntThornEvo(nonSwingyCritRate(inputs, 0), critSwingTerms(inputs))) * 100
         : (shared.yearningEvo + shared.evoKarmaEvo + shared.optimizedTrainingEvo + STANDING_STRIKER_EVO_DMG) * 100,
       addDmg: shared.addDmgBase * 100,
       // Breaking Moon's average per-cast Crit Dmg add itself (see
@@ -5751,10 +5733,8 @@
       const evoEl = root.querySelector(".ap-summary-base-evodmg");
       const addEl = root.querySelector(".ap-summary-base-adddmg");
 
-      // Primary row: effective (capped) Crit Rate - this is the number
-      // the DPS math (mult) actually uses, so it can never exceed 100%
-      // (blendCritTerms's base case is Math.min(base, 1)) and never
-      // needs the warn styling.
+      // Primary row: the expected Crit Rate the DPS math uses (over 100%
+      // under Stacked Crit Hits, capped at 80% with Blunt Thorn).
       if (rateEl) rateEl.textContent = base.critRate.toFixed(2) + "%";
       // Secondary row: the uncapped full-value burst-window ceiling. THIS
       // is the one that can legitimately read over 100% (see

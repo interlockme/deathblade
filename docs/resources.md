@@ -242,19 +242,6 @@ description: "Ark Passive, CPM and Bid calculators for Deathblade, Bible charact
       <span class="ap-value-display" data-for="ap-flash-orb-uptime"></span>
       <input type="number" id="ap-flash-orb-uptime" class="ap-flash-orb-uptime" min="0" max="100" step="1" value="0">
     </div>
-    <!-- Multi-Crit: off uses the current NA rules (Crit Rate capped at 100%);
-         on keeps counting it past 100% (live on KR, not yet on NA). Muted
-         row plus a WARN pill, like Flash Orb Uptime and Optimized Training 1,
-         because it does not apply to NA yet. Unchecked by default: when it
-         reaches NA, tick it here and drop the muted class and the WARN pill. -->
-    <div class="ap-calc-field-row ap-calc-field-row-muted">
-      <label class="ap-calc-field-label" for="ap-multi-crit" title="Off: Crit Rate caps at 100%. On: it keeps counting, and every extra 100% adds another Crit Dmg bonus.">Multi-Crit (KR)</label>
-      <span class="ap-brace-warn-icon ap-multi-crit-warn" title="Live on KR, not on NA yet. Leave it off unless you want to preview how your setup scores once it arrives.">WARN</span>
-      <span class="ap-ot1-controls">
-        <span class="ap-value-display" data-for="ap-multi-crit"></span>
-        <input type="checkbox" id="ap-multi-crit" class="ap-multi-crit">
-      </span>
-    </div>
   </div>
 
   <!-- Crit Damage -->
@@ -462,7 +449,7 @@ description: "Ark Passive, CPM and Bid calculators for Deathblade, Bible charact
          Striker's for the current setup and rules (filled in by
          renderBluntThornNote; its title holds the full sentence). -->
     <div class="ap-calc-field-row">
-      <label class="ap-calc-field-label" for="ap-blunt-thorn" title="Replaces Standing Striker 2. Crit Rate caps at 80% and the excess becomes Evo Dmg (NA: 15% + 150%, max 75%. KR: 19% + 140%).">Blunt Thorn 2</label>
+      <label class="ap-calc-field-label" for="ap-blunt-thorn" title="Replaces Standing Striker 2. Crit Rate caps at 80% and the excess becomes Evo Dmg: 19% + 140% of it.">Blunt Thorn 2</label>
       <span class="ap-ot1-controls">
         <span class="ap-value-display ap-blunt-thorn-note">—</span>
         <input type="checkbox" id="ap-blunt-thorn" class="ap-blunt-thorn">
@@ -628,8 +615,8 @@ description: "Ark Passive, CPM and Bid calculators for Deathblade, Bible charact
         <span class="ap-stat-col-title">Diff</span>
       </div>
       <div class="ap-stat-tiles">
-      <div class="ap-stat-row"><span class="ap-summary-label ap-summary-label--critrate" title="The capped, uptime-weighted Crit Rate the DPS math actually uses (accounts for buffs overlapping and hitting the 100% cap).">Eff. Crit Rate</span><span class="ap-summary-best-crit ap-summary-value">—</span><span class="ap-stat-delta">—</span><span class="ap-summary-base-critrate ap-summary-value">—</span></div>
-      <div class="ap-stat-row"><span class="ap-summary-label ap-summary-label--critrate" title="Crit Rate when all bonuses stack at full value, uncapped. It can read over 100%.">Peak Crit Rate</span><span class="ap-summary-best-crit-peak ap-summary-value">—</span><span class="ap-stat-delta">—</span><span class="ap-summary-base-critrate-peak ap-summary-value">—</span><span class="ap-orb-tag" hidden title="Includes Flash Orb at its full value when Flash Orb Uptime % is set above 0.">ORB</span></div>
+      <div class="ap-stat-row"><span class="ap-summary-label ap-summary-label--critrate" title="The uptime-weighted Crit Rate the DPS math uses. It can read over 100% (Stacked Crit Hits); with Blunt Thorn it stops at 80%.">Eff. Crit Rate</span><span class="ap-summary-best-crit ap-summary-value">—</span><span class="ap-stat-delta">—</span><span class="ap-summary-base-critrate ap-summary-value">—</span></div>
+      <div class="ap-stat-row"><span class="ap-summary-label ap-summary-label--critrate" title="Crit Rate when all bonuses stack at full value. It can read over 100%.">Peak Crit Rate</span><span class="ap-summary-best-crit-peak ap-summary-value">—</span><span class="ap-stat-delta">—</span><span class="ap-summary-base-critrate-peak ap-summary-value">—</span><span class="ap-orb-tag" hidden title="Includes Flash Orb at its full value when Flash Orb Uptime % is set above 0.">ORB</span></div>
       <div class="ap-stat-row"><span class="ap-summary-label ap-summary-label--critdmg">Crit Dmg</span><span class="ap-summary-best-critdmg ap-summary-value">—</span><span class="ap-stat-delta">—</span><span class="ap-summary-base-critdmg ap-summary-value">—</span><span class="ap-tz-tag" hidden>T→Z</span></div>
       <div class="ap-stat-row"><span class="ap-summary-label ap-summary-label--oncrit">Crit Hit Dmg</span><span class="ap-summary-best-oncrit ap-summary-value">—</span><span class="ap-stat-delta">—</span><span class="ap-summary-base-oncrit ap-summary-value">—</span></div>
       <div class="ap-stat-row"><span class="ap-summary-label ap-summary-label--evodmg">Evo Dmg</span><span class="ap-summary-best-evodmg ap-summary-value">—</span><span class="ap-stat-delta">—</span><span class="ap-summary-base-evodmg ap-summary-value">—</span></div>
