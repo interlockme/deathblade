@@ -3,7 +3,8 @@
 // are those two blocks, no code changes needed here.
 //
 // Adds a compact "gem upgrade" table under each DPS Spread chart: the DPS
-// gained by raising a gem from Lv 7 to 8, 8 to 9, 9 to 10 and 7 to 10. One
+// gained by raising a gem from Lv 8 to 9, 9 to 10, 10 to 11, 11 to 12 and 8
+// to 12. One
 // row per skill that runs a damage gem, one row for a cooldown gem, and a
 // Total row for every default gem raised together.
 //
@@ -40,7 +41,8 @@
 //
 // HOW THE GAINS ARE COMPUTED
 //   Skill part. A damage gem multiplies its skill's damage by (1 + d), with
-//   d = 32, 36, 40 and 44% at Lv 7, 8, 9 and 10. The chart is recorded with
+//   d = 36, 40, 44, 48 and 50% at Lv 8 to 12 (the 11 to 12 step is half
+//   size). The chart is recorded with
 //   every default gem at Lv 10, so a gem skill's share s is its Lv 10 share.
 //   Only that skill's own share matters: with s0 = s / (1 + d10) its no-gem
 //   share and rest = 1 - s + s0 the total at gem level L is rest + s0 * d(L),
@@ -49,7 +51,7 @@
 //   not in the chart's gems, so its s0 is the chart share and rest is 1.
 //
 //   Base AP part. Every gem, damage or cooldown, also adds Base Attack Power
-//   (0.6, 0.8, 1.0, 1.2% at Lv 7 to 10), a bonus to the whole character, so a
+//   (0.8, 1.0, 1.2, 1.4, 1.6% at Lv 8 to 12), a bonus to the whole character, so a
 //   damage row is (1 + skill part) * (1 + Base AP part) - 1 and a cooldown
 //   row is the Base AP part alone (the cooldown reduction itself is not
 //   valued). Its worth depends on gear a build page cannot know, so it is
@@ -59,8 +61,8 @@
 //   held fixed at 98% uptime). The Vambrace's flat Basic AP sits inside the Base
 //   AP % multiplier beside the square root term, as in the calculator
 //   (confirmed against the in-game Attack Power). The other gems are taken to be at the level
-//   the step starts from, so 7 to 8 has all 11 at Lv 7, 8 to 9 all 11 at Lv 8,
-//   and 9 to 10 all 11 at Lv 9. The 7 to 10 column chains those three steps,
+//   the step starts from, so 8 to 9 has all 11 at Lv 8, 9 to 10 all 11 at Lv 9,
+//   and so on. The 8 to 12 column chains the four single steps,
 //   which is what levelling every gem together does.
 //
 //   Total row. Every default gem (Optional rows excluded) raised together: the
@@ -76,12 +78,12 @@
   var SITE_ROOT = window.SiteUtils.detectSiteRoot("gem-upgrade-table.js");
 
   // Skill damage bonus of a damage gem by level.
-  var GEM_SKILL_DMG = { 7: 0.32, 8: 0.36, 9: 0.4, 10: 0.44 };
-  // Base Attack Power % one gem adds by level (same table as bible-decode.js).
-  var GEM_BASE_AP = { 7: 0.6, 8: 0.8, 9: 1, 10: 1.2 };
-  var UNIT_STEPS = [[7, 8], [8, 9], [9, 10]];
-  var STEPS = UNIT_STEPS.concat([[7, 10]]);
-  var TOTAL_STEP = "7-10";
+  var GEM_SKILL_DMG = { 8: 0.36, 9: 0.4, 10: 0.44, 11: 0.48, 12: 0.5 };
+  // Base Attack Power % one gem adds by level (Lv 8 to 10 match bible-decode.js).
+  var GEM_BASE_AP = { 8: 0.8, 9: 1, 10: 1.2, 11: 1.4, 12: 1.6 };
+  var UNIT_STEPS = [[8, 9], [9, 10], [10, 11], [11, 12]];
+  var STEPS = UNIT_STEPS.concat([[8, 12]]);
+  var TOTAL_STEP = "8-12";
 
   // Ark Passive calculator defaults and constants (ark-passive-calculator.js:
   // gear Weapon Power and Main Stat inputs, SUPPORT_AP_BUFF_COEFFICIENT,
@@ -140,7 +142,7 @@
     return (rest + s0Sum * (1 + GEM_SKILL_DMG[b])) / (rest + s0Sum * (1 + GEM_SKILL_DMG[a])) - 1;
   }
 
-  // The 7 to 10 column chains the three single steps, since every gem levels
+  // The 8 to 12 column chains the single steps, since every gem levels
   // together; a single step is just itself.
   function chained(step, gainOfStep) {
     if (stepKey(step) !== TOTAL_STEP) return gainOfStep(step[0], step[1]);
@@ -325,7 +327,7 @@
     table.setAttribute("aria-label", "DPS gain from raising each gem level");
 
     var colgroup = el("colgroup");
-    ["skill", "step", "step", "step", "total"].forEach(function (kind) {
+    ["skill", "step", "step", "step", "step", "total"].forEach(function (kind) {
       colgroup.appendChild(el("col", "gem-upgrade-col-" + kind));
     });
     table.appendChild(colgroup);

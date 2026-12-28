@@ -9353,7 +9353,7 @@ h3 { color: var(--dbc-teal); }
    declares the tokens that table reads outside .ap-calc. It is as wide as the
    chart (the same min(620px, ...) rule) and scrolls inside its wrapper on a
    phone, with the skill column pinned. Column widths are set on the <col>s:
-   the group header spans four columns, so the first row alone would split the
+   the group header spans five columns, so the first row alone would split the
    rest evenly. The figures need about 7rem each, which is why the skill column
    cannot grow past 42% without the ranges in the footer row touching. The
    floor is capped at the wrapper's own 620px: Material raises the root font
@@ -9378,16 +9378,15 @@ h3 { color: var(--dbc-teal); }
   min-width: min(30rem, 620px);
 }
 .md-typeset .gem-upgrade-table col.gem-upgrade-col-skill { width: 40%; }
-.md-typeset .gem-upgrade-table col.gem-upgrade-col-step { width: 15%; }
-.md-typeset .gem-upgrade-table col.gem-upgrade-col-total { width: 15%; }
+.md-typeset .gem-upgrade-table col.gem-upgrade-col-step { width: 12%; }
+.md-typeset .gem-upgrade-table col.gem-upgrade-col-total { width: 12%; }
 /* From 1600px the root font is 22px (24px from 2000px) while the table stays
    620px wide, so the skill name and its Optional tag need more of it. The
-   figure columns have room to give: the widest figure is about 65px at 24px
-   in an 82px column. */
+   figure columns have room to give. */
 @media (min-width: 100em) {
-  .md-typeset .gem-upgrade-table col.gem-upgrade-col-skill { width: 47%; }
-  .md-typeset .gem-upgrade-table col.gem-upgrade-col-step { width: 13.25%; }
-  .md-typeset .gem-upgrade-table col.gem-upgrade-col-total { width: 13.25%; }
+  .md-typeset .gem-upgrade-table col.gem-upgrade-col-skill { width: 46%; }
+  .md-typeset .gem-upgrade-table col.gem-upgrade-col-step { width: 10.5%; }
+  .md-typeset .gem-upgrade-table col.gem-upgrade-col-total { width: 12%; }
 }
 .md-typeset .gem-upgrade-table th,
 .md-typeset .gem-upgrade-table td {
