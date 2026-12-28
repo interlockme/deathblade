@@ -225,19 +225,19 @@
         {
           level: 1,
           text:
-            "All Damage to foes +7%. Deathblade Surge changes to a slashing attack that moves to the target location. " +
+            "All Damage to foes +8%. Deathblade Surge changes to a slashing attack that moves to the target location. " +
             "All hits count as Back Attacks. Ignores collision with adventurers and Guardian Monsters while moving.",
         },
         {
           level: 2,
           text:
-            "All Damage to foes +14%. Deathblade Surge changes to a slashing attack that moves to the target location. " +
+            "All Damage to foes +16%. Deathblade Surge changes to a slashing attack that moves to the target location. " +
             "All hits count as Back Attacks. Ignores collision with adventurers and Guardian Monsters while moving.",
         },
         {
           level: 3,
           text:
-            "All Damage to foes +21%. Deathblade Surge changes to a slashing attack that moves to the target location. " +
+            "All Damage to foes +24%. Deathblade Surge changes to a slashing attack that moves to the target location. " +
             "All hits count as Back Attacks. Ignores collision with adventurers and Guardian Monsters while moving.",
         },
       ],
